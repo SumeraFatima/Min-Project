@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detection using Machine Learning</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="A machine learning-based system to detect and verify fake news using TF-IDF Vectorization and Passive Aggressive Classifier. Complete with Text, URL, Image, and Video analysis.">
+    <meta name="keywords" content="Fake News Detection, Machine Learning, Passive Aggressive Classifier, TF-IDF Vectorizer, Academic Project, Computer Science, JB Institute of Engineering and Technology">
+    <meta name="author" content="Sumera Fatima">
+
+    <!-- Stylesheets -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress-bar"></div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header & Navigation Bar -->
+    <header class="sticky-nav">
+        <div class="nav-container">
+            <a href="#home" class="nav-logo" id="nav-logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Truth<span class="accent-text">tify</span></span>
+            </a>
+            
+            <nav class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#about" class="nav-link"><i class="fa-solid fa-circle-info"></i> About</a>
+                <a href="#features" class="nav-link"><i class="fa-solid fa-list-stars"></i> Features</a>
+                <a href="#detector" class="nav-link"><i class="fa-solid fa-magnifying-glass-chart"></i> News Detection</a>
+                <a href="#statistics" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Statistics</a>
+                <a href="#how-it-works" class="nav-link"><i class="fa-solid fa-gears"></i> How It Works</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button id="dark-mode-toggle" class="btn-icon" aria-label="Toggle Dark Mode" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="hamburger-menu" id="hamburger-menu" aria-label="Open Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Breadcrumb Navigation (Dynamic based on scroll) -->
+    <div class="breadcrumb-container" id="breadcrumb-container">
+        <div class="breadcrumb-wrapper">
+            <span class="breadcrumb-item"><a href="#home">Project Home</a></span>
+            <span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>
+            <span class="breadcrumb-item active" id="current-breadcrumb">Welcome</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="academic-badge">
+                        <i class="fa-solid fa-award"></i> CSE Mini Project Presentation
+                    </div>
+                    <h1 class="hero-title">
+                        Detect Fake News <br>
+                        with <span class="typing-text" id="typing-text">Machine Learning</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Upload or paste a news article and instantly check whether it is Real or Fake using Natural Language Processing and Passive Aggressive Classifiers.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="#detector" class="btn btn-primary"><i class="fa-solid fa-search"></i> Detect News</a>
+                        <a href="#about" class="btn btn-secondary"><i class="fa-solid fa-arrow-down"></i> Learn More</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-mini">
+                            <span class="stat-num counter" data-target="93.8">0</span><span class="stat-unit">%</span>
+                            <span class="stat-lbl">Model Accuracy</span>
+                        </div>
+                        <div class="stat-mini border-left">
+                            <span class="stat-num counter" data-target="15000">0</span><span class="stat-unit">+</span>
+                            <span class="stat-lbl">Dataset Articles</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-illustration">
+                    <img src="{{ url_for('static', filename='images/hero_image.jpg') }}" alt="Fake News Detection Shield" class="hero-img">
+                </div>
+            </div>
+        </section>
+
+        <!-- About Project -->
+        <section id="about" class="about-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">About The Project</h2>
+                    <p class="section-description">Understanding the threat of misinformation and the role of Machine Learning in maintaining digital integrity.</p>
+                </div>
+                
+                <div class="about-grid">
+                    <div class="about-card">
+                        <div class="about-icon-wrapper">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <h3>What is Fake News?</h3>
+                        <p>Fake news refers to intentionally fabricated, false, or misleading news reports designed to misinform readers, manipulate public opinion, or generate revenue through sensational clickbait titles.</p>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon-wrapper danger">
+                            <i class="fa-solid fa-skull-crossbones"></i>
+                        </div>
+                        <h3>Why is it Dangerous?</h3>
+                        <p>It polarizes society, damages institutional trust, influences election outcomes, and incites mass panic. The viral spread of medical or scientific misinformation can have direct, life-threatening impacts.</p>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon-wrapper success">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3>Why Machine Learning?</h3>
+                        <p>With millions of articles published daily, manual verification is impossible. Machine Learning models automatically parse massive volumes of text, analyzing syntactic structures to detect deception patterns in seconds.</p>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-icon-wrapper primary">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h3>Project Objective</h3>
+                        <p>To design an accessible, real-time verification system that analyzes news text, validates source URLs, inspects related media, and generates detailed accuracy breakdowns based on trained models.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+
+        <!-- Features Section -->
+        <section id="features" class="features-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Key System Features</h2>
+                    <p class="section-description">Engineered with modern technologies to offer a comprehensive defense against misinformation.</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-microchip"></i></div>
+                        <h4>Machine Learning Engine</h4>
+                        <p>Powered by Passive Aggressive Classifier optimized for massive, streaming textual news datasets.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <h4>Sub-Second Prediction</h4>
+                        <p>Processes long articles, vectorizes inputs, and yields outcomes in less than 200ms.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-percent"></i></div>
+                        <h4>Confidence Percentage</h4>
+                        <p>Calculates and reports model confidence levels based on classifier decision margin boundaries.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-link"></i></div>
+                        <h4>URL Content Scraping</h4>
+                        <p>Pulls news content dynamically from external web portals using BeautifulSoup4.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-image"></i></div>
+                        <h4>Image Verification</h4>
+                        <p>Detects digital manipulation patterns, metadata mismatches, and AI-generation markers.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-video"></i></div>
+                        <h4>Deepfake Video Guard</h4>
+                        <p>Inspects facial coordinates across frame timelines for deepfake temporal inconsistencies.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <h4>News History Database</h4>
+                        <p>Features SQLite persistence to review past search histories, titles, and reliability metrics.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-moon"></i></div>
+                        <h4>Adaptive Dark Mode</h4>
+                        <p>Features custom CSS theme layouts with state storage in the user browser preference.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <h4>Interactive Dashboard</h4>
+                        <p>Visualizes overall data distribution, system accuracy, and usage frequencies using Chart.js.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-rss"></i></div>
+                        <h4>Live Verified News Feed</h4>
+                        <p>Displays real-time validated articles directly extracted from trusted, verified news networks.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                        <h4>Academic PDF Reports</h4>
+                        <p>Generates print-optimized PDF verification documents complete with text summaries and gauges.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-desktop"></i></div>
+                        <h4>Fully Responsive UI</h4>
+                        <p>Optimized typography layouts for standard desktop, tablet, and mobile device display viewports.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Verification Dashboard Section -->
+        <section id="detector" class="detector-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Fake News Detection Center</h2>
+                    
+                </div>
+
+                <div class="detector-tabs">
+                    <button class="tab-btn active" onclick="switchTab(event, 'text-tab')"><i class="fa-solid fa-align-left"></i> Text Analysis</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'url-tab')"><i class="fa-solid fa-link"></i> URL Verification</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'image-tab')"><i class="fa-solid fa-image"></i> Image Verification</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'video-tab')"><i class="fa-solid fa-video"></i> Video Verification</button>
+                </div>
+
+                <div class="detector-box">
+                    
+                    <!-- Tab 1: Text Analysis -->
+                    <div id="text-tab" class="tab-content active">
+                        <div class="input-header">
+                            <label for="news-text-input"><strong>Paste News Article Content</strong></label>
+                            <span class="word-counter"><span id="char-count">0</span> chars | <span id="word-count">0</span> words</span>
+                        </div>
+                        <textarea id="news-text-input" placeholder="Paste the news headline and full article text here (minimum 15 words for accuracy)..."></textarea>
+                        
+                        <div class="sample-loaders">
+                            <span class="sample-label">Load Academic Sample News:</span>
+                            <button class="btn-sample real" onclick="loadSample('real')"><i class="fa-solid fa-circle-check"></i> Real News Sample</button>
+                            <button class="btn-sample fake" onclick="loadSample('fake')"><i class="fa-solid fa-circle-xmark"></i> Fake News Sample</button>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button id="predict-btn" class="btn btn-primary" onclick="predictText()"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze News</button>
+                            <button id="clear-btn" class="btn btn-secondary" onclick="clearText()"><i class="fa-solid fa-eraser"></i> Clear Text</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: URL Verification -->
+                    <div id="url-tab" class="tab-content">
+                        <label for="news-url-input"><strong>Enter News Article Web Link</strong></label>
+                        <div class="url-input-group">
+                            <i class="fa-solid fa-globe url-icon"></i>
+                            <input type="url" id="news-url-input" placeholder="e.g. https://www.bbc.co.uk/news/world-6849923" required>
+                        </div>
+                        <p class="input-tip">Our scraper will connect to the server, extract the article heading, clean the text elements, and run classifier predictions.</p>
+                        
+                        <div class="action-buttons">
+                            <button id="url-predict-btn" class="btn btn-primary" onclick="predictUrl()"><i class="fa-solid fa-globe"></i> Scrape & Analyze Link</button>
+                            <button class="btn btn-secondary" onclick="clearUrl()"><i class="fa-solid fa-eraser"></i> Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Image Verification -->
+                    <div id="image-tab" class="tab-content">
+                        <div class="media-upload-area" id="image-upload-area" onclick="triggerFileInput('image-file-input')">
+                            <input type="file" id="image-file-input" accept="image/*" style="display: none;" onchange="handleMediaSelect(this, 'image')">
+                            <div class="upload-inner">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                <h3>Drag & Drop Image Here</h3>
+                                <p>or click to browse locally (Supports JPG, PNG, WEBP)</p>
+                                <span class="badge badge-accent">Demo Convolutional Network Module</span>
+                            </div>
+                        </div>
+                        <div id="image-preview-container" class="media-preview-container hidden">
+                            <div class="preview-header">
+                                <span id="image-filename">image.jpg</span>
+                                <button class="btn-close" onclick="cancelMedia('image')"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <img id="image-preview" src="#" alt="Upload Preview">
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="image-predict-btn" class="btn btn-primary" onclick="predictImage()"><i class="fa-solid fa-eye"></i> Analyze Image Authenticity</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Video Verification -->
+                    <div id="video-tab" class="tab-content">
+                        <div class="media-upload-area" id="video-upload-area" onclick="triggerFileInput('video-file-input')">
+                            <input type="file" id="video-file-input" accept="video/*" style="display: none;" onchange="handleMediaSelect(this, 'video')">
+                            <div class="upload-inner">
+                                <i class="fa-solid fa-file-video upload-icon"></i>
+                                <h3>Drag & Drop Video Here</h3>
+                                <p>or click to browse locally (Supports MP4, MOV, AVI)</p>
+                                <span class="badge badge-accent">Demo Deepfake Detection LSTM Module</span>
+                            </div>
+                        </div>
+                        <div id="video-preview-container" class="media-preview-container hidden">
+                            <div class="preview-header">
+                                <span id="video-filename">video.mp4</span>
+                                <button class="btn-close" onclick="cancelMedia('video')"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <video id="video-preview" controls></video>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="video-predict-btn" class="btn btn-primary" onclick="predictVideo()"><i class="fa-solid fa-circle-play"></i> Run Deepfake Frame Analysis</button>
+                        </div>
+                    </div>
+
+                    <!-- Loading / Processing Animation -->
+                    <div id="detector-loading" class="detector-loading-spinner hidden">
+                        <div class="spinner"></div>
+                        <h3>Analyzing Inputs Against Classifier Matrix...</h3>
+                        <p class="skeleton-text line-1"></p>
+                        <p class="skeleton-text line-2"></p>
+                    </div>
+
+                </div>
+
+                <!-- Result Layout -->
+                <div id="result-section" class="result-card hidden">
+                    <div class="result-header">
+                        <h3><i class="fa-solid fa-square-poll-vertical"></i> Analysis Result</h3>
+                        <div class="result-actions">
+                            <button onclick="copyResult()" title="Copy Result Details" class="btn-outline-small"><i class="fa-solid fa-copy"></i> Copy</button>
+                            <button onclick="shareResult()" title="Share Result Link" class="btn-outline-small"><i class="fa-solid fa-share-nodes"></i> Share</button>
+                            <button onclick="downloadPDF()" title="Download Academic PDF Report" class="btn-outline-small"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+                            <button onclick="printReport()" title="Print Summary Report" class="btn-outline-small"><i class="fa-solid fa-print"></i> Print</button>
+                        </div>
+                    </div>
+
+                    <div class="result-body">
+                        <!-- Primary Predict Gauge -->
+                        <div class="result-gauge-box">
+                            <div class="gauge-container">
+                                <div class="gauge-overlay">
+                                    <span class="gauge-value" id="result-prediction">Real</span>
+                                    <span class="gauge-label">Confidence: <span id="result-confidence">96.8</span>%</span>
+                                </div>
+                                <div class="gauge-bar-outer">
+                                    <div class="gauge-bar-inner" id="result-gauge-bar"></div>
+                                </div>
+                            </div>
+
+                            <div class="risk-indicator" id="result-risk-indicator">
+                                <span class="risk-dot green" id="risk-dot"></span>
+                                <span class="risk-label" id="result-risk-label">Low Risk - Highly Likely Real News</span>
+                            </div>
+                        </div>
+
+                        <!-- Technical Explanation / Feature Weights -->
+                        <div class="result-explanation">
+                            <h4>NLP Classifier Explanations</h4>
+                            <p class="explanation-summary" id="result-explanation-summary">The Passive Aggressive Model identified several structural keywords influencing this classification decision.</p>
+                            
+                            <div class="explanation-columns">
+                                <!-- Trusted Words -->
+                                <div class="explanation-col trusted-words">
+                                    <h5><i class="fa-solid fa-circle-check"></i> Credible Keywords Found</h5>
+                                    <ul id="trusted-words-list">
+                                        <!-- Loaded dynamically -->
+                                    </ul>
+                                </div>
+
+                                <!-- Suspicious Words -->
+                                <div class="explanation-col suspicious-words">
+                                    <h5><i class="fa-solid fa-triangle-exclamation"></i> Suspicious Keywords Found</h5>
+                                    <ul id="suspicious-words-list">
+                                        <!-- Loaded dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="explanation-card-footer">
+                                <i class="fa-solid fa-info-circle"></i> Coefficients represent the weight calculated by the linear hyperplane boundary. Positive weights align with verified training data; negative weights correspond to misinformation distributions.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Live News Feed -->
+        <section id="live-news" class="live-news-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Live Verified News Feed</h2>
+                    <p class="section-description">Real-time content pulled directly from verified networks. Compare suspicious articles with these verified guidelines.</p>
+                </div>
+
+                <div class="news-feed-grid" id="news-feed-grid">
+                    <!-- Loading Skeletons -->
+                    <div class="news-skeleton">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-meta"></div>
+                        <div class="skeleton-desc"></div>
+                    </div>
+                    <div class="news-skeleton">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-meta"></div>
+                        <div class="skeleton-desc"></div>
+                    </div>
+                    <div class="news-skeleton">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-meta"></div>
+                        <div class="skeleton-desc"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Dashboard -->
+        <section id="statistics" class="statistics-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">System Metrics & Statistics</h2>
+                    <p class="section-description">Visualizing machine learning predictions, validation totals, and system logs.</p>
+                </div>
+
+                <!-- Counters Grid -->
+                <div class="statistics-counter-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary"><i class="fa-solid fa-magnifying-glass"></i></div>
+                        <div class="stat-info">
+                            <h3 class="counter" id="stat-total-checks" data-target="1842">0</h3>
+                            <p>Total News Checks</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success"><i class="fa-solid fa-shield-check"></i></div>
+                        <div class="stat-info">
+                            <h3 class="counter" id="stat-real-count" data-target="1105">0</h3>
+                            <p>Real News Flagged</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-info">
+                            <h3 class="counter" id="stat-fake-count" data-target="737">0</h3>
+                            <p>Fake News Blocked</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon accent"><i class="fa-solid fa-gauge-high"></i></div>
+                        <div class="stat-info">
+                            <h3 class="counter" id="stat-accuracy" data-target="93">0</h3>
+                            <p>Avg accuracy %</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Container -->
+                <div class="charts-container">
+                    <div class="chart-box card-layout">
+                        <h4><i class="fa-solid fa-chart-pie"></i> Distribution Ratio</h4>
+                        <div class="canvas-wrapper">
+                            <canvas id="ratioPieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-box card-layout">
+                        <h4><i class="fa-solid fa-chart-column"></i> Accuracy across Topics</h4>
+                        <div class="canvas-wrapper">
+                            <canvas id="accuracyBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-box card-layout line-chart-box">
+                        <h4><i class="fa-solid fa-chart-line"></i> Monthly Request Traffic</h4>
+                        <div class="canvas-wrapper">
+                            <canvas id="trafficLineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News History Section -->
+        <section id="history" class="history-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Query Audit History</h2>
+                    <p class="section-description">A real-time search log persisted inside the SQLite database server.</p>
+                </div>
+
+                <div class="history-card">
+                    <div class="history-toolbar">
+                        <div class="history-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="history-search-input" placeholder="Search saved records..." oninput="filterHistory()">
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn btn-outline" onclick="downloadHistoryCSV()"><i class="fa-solid fa-download"></i> Export CSV</button>
+                            <button class="btn btn-danger-outline" onclick="clearAllHistory()"><i class="fa-solid fa-trash"></i> Clear All</button>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table -->
+                    <div class="table-responsive">
+                        <table class="history-table" id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Article Snippet / Title</th>
+                                    <th>Date Analyzed</th>
+                                    <th>Prediction</th>
+                                    <th>Confidence</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Loaded dynamically via fetch -->
+                                <tr>
+                                    <td colspan="6" class="table-loading">Connecting to SQLite History Database...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Flowchart -->
+        <section id="how-it-works" class="how-it-works-section scroll-reveal">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Workflow Architecture</h2>
+                    <p class="section-description">Follow the flow of data elements through the Machine Learning processing blocks.</p>
+                </div>
+
+                <div class="flowchart-container">
+                    <div class="flowchart-step">
+                        <div class="flowchart-icon-box">
+                            <i class="fa-solid fa-keyboard"></i>
+                        </div>
+                        <h5>1. User Input Ingestion</h5>
+                        <p>Text is pasted, URLs scraped, or media blobs are uploaded to the API endpoint.</p>
+                    </div>
+
+                    <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right animate-pulse"></i></div>
+
+                    <div class="flowchart-step">
+                        <div class="flowchart-icon-box">
+                            <i class="fa-solid fa-filter"></i>
+                        </div>
+                        <h5>2. Text Preprocessing</h5>
+                        <p>Performs tokenization, case mapping, punctuation removal, and stopword filters.</p>
+                    </div>
+
+                    <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right animate-pulse"></i></div>
+
+                    <div class="flowchart-step">
+                        <div class="flowchart-icon-box">
+                            <i class="fa-solid fa-square-root-variable"></i>
+                        </div>
+                        <h5>3. TF-IDF Vectorization</h5>
+                        <p>Constructs term frequency inverse document matrices based on dictionary corpuses.</p>
+                    </div>
+
+                    <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right animate-pulse"></i></div>
+
+                    <div class="flowchart-step">
+                        <div class="flowchart-icon-box">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <h5>4. Passive Aggressive Classifier</h5>
+                        <p>Computes geometric margins against the trained separating decision hyperplane boundary.</p>
+                    </div>
+
+                    <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right animate-pulse"></i></div>
+
+                    <div class="flowchart-step">
+                        <div class="flowchart-icon-box">
+                            <i class="fa-solid fa-chart-simple"></i>
+                        </div>
+                        <h5>5. Explanation & Result</h5>
+                        <p>Generates confidence ratings, identifies dictionary weights, and saves entries to database logs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+
+        
+
+        
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Truth<span class="accent-text">tify</span></span>
+                </div>
+                <p>An academic mini project demonstrating text classifications, natural language processing patterns, and machine learning architectures.</p>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Quick Navigation</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#detector">News Detection</a></li>
+                    <li><a href="#statistics">Statistics</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Academic Links</h4>
+                <ul>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container bottom-wrapper">
+                <p>&copy; 2026 Truthtify Mini Project. Developed by Sumera Fatima (JBIET CSE Department). All rights reserved.</p>
+                <div class="bottom-socials">
+                    <a href="https://github.com"><i class="fa-brands fa-github"></i></a>
+                    <a href="https://linkedin.com"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="mailto:sumera@example.com"><i class="fa-solid fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="back-to-top-btn" title="Back to Top" onclick="scrollToTop()">
+        <i class="fa-solid fa-chevron-up"></i>
+    </button>
+
+    <!-- Script imports -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
